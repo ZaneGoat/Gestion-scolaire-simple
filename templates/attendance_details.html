@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% block title %}Journal des Présences - {{ student.first_name }} {{ student.last_name }}{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>Journal des Présences</h1>
+        <p>Étudiant: <strong>{{ student.first_name }} {{ student.last_name }}</strong> ({{ student.student_number }})</p>
+    </div>
+    <div class="no-print">
+        <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Imprimer le journal</button>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_attendances') }}" class="btn btn-secondary">Retour au résumé</a>
+        {% else %}
+        <a href="{{ url_for('teacher_attendances_list') }}" class="btn btn-secondary">Retour au résumé</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-container print-area">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Classe</th>
+                <th>Statut</th>
+                <th>Enregistré par</th>
+                <th class="no-print">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for att in attendances %}
+            <tr>
+                <td>{{ att.date.strftime('%d/%m/%Y') }}</td>
+                <td>{{ att.target_class.name }}</td>
+                <td>
+                    <span class="badge" style="background: {% if att.status == 'Présent' %}var(--success-color){% elif att.status == 'Absent' %}var(--danger-color){% else %}var(--warning-color){% endif %}; color: white; padding: 2px 8px; border-radius: 4px;">
+                        {{ att.status }}
+                    </span>
+                </td>
+                <td>{{ att.recorded_by.full_name }}</td>
+                <td class="no-print">
+                    {% if current_user.role == 'admin' or att.teacher_id == current_user.id %}
+                    <a href="{{ url_for('edit_attendance', attendance_id=att.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i></a>
+                    <a href="{{ url_for('delete_attendance', attendance_id=att.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cet enregistrement ?')"><i class="fas fa-trash"></i></a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">Aucun journal de présence pour cet étudiant.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+@media print {
+    .no-print { display: none !important; }
+    .sidebar, .header { display: none !important; }
+    .main-content { margin-left: 0 !important; padding: 0 !important; }
+    .table-container { box-shadow: none !important; border: none !important; }
+}
+</style>
+{% endblock %}

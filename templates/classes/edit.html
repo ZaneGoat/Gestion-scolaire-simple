@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}Modifier la Classe - {{ target_class.name }}{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Modifier la Classe: {{ target_class.name }}</h1>
+    <a href="{{ url_for('classes') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="table-container">
+    <form action="{{ url_for('edit_class', class_id=target_class.id) }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="name">Nom de la Classe</label>
+                <input type="text" name="name" id="name" class="form-control" value="{{ target_class.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="capacity">Capacité</label>
+                <input type="number" name="capacity" id="capacity" class="form-control" value="{{ target_class.capacity }}" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher_id">Enseignant Principal</label>
+                <select name="teacher_id" id="teacher_id" class="form-control" required>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}" {% if target_class.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subjects">Matières Enseignées (Maintenez Ctrl pour sélectionner plusieurs)</label>
+                <select name="subjects" id="subjects" class="form-control" multiple style="height: 100px;">
+                    {% for subject in all_subjects %}
+                    <option value="{{ subject.id }}" {% if subject in target_class.subjects %}selected{% endif %}>{{ subject.name }} ({{ subject.assigned_teacher.full_name if subject.assigned_teacher else 'Aucun' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary">Mettre à jour la classe</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

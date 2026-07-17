@@ -1,0 +1,11 @@
+
+
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist the database directory
+      - ./instance:/app/instance
+    restart: unless-stopped

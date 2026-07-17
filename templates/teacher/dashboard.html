@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+
+{% block title %}Tableau de Bord Enseignant{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Tableau de Bord Enseignant</h1>
+        <p class="page-subtitle">Attendance, grades, and classroom access in a clean glass workspace.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="card metric-card">
+        <i class="fas fa-school"></i>
+        <h3>Classes assignées</h3>
+        <div class="value">{{ classes|length }}</div>
+    </div>
+    <div class="card metric-card">
+        <i class="fas fa-book"></i>
+        <h3>Matières</h3>
+        <div class="value">{{ subjects|length }}</div>
+    </div>
+    <div class="card metric-card">
+        <i class="fas fa-user-graduate"></i>
+        <h3>Total Étudiants</h3>
+        <div class="value">{{ total_students }}</div>
+    </div>
+</div>
+
+<div class="content-grid-2 content-stack">
+    <div class="table-container">
+        <h3>Mes Classes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Classe</th>
+                    <th>Étudiants</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for class in classes %}
+                <tr>
+                    <td>{{ class.name }}</td>
+                    <td>{{ class.students|length }}</td>
+                    <td><a href="{{ url_for('manage_attendance', class_id=class.id) }}" class="btn btn-primary btn-sm">Présences</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="table-container">
+        <h3>Mes Matières</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Matière</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subject in subjects %}
+                <tr>
+                    <td>{{ subject.name }}</td>
+                    <td><a href="{{ url_for('manage_grades', subject_id=subject.id) }}" class="btn btn-primary btn-sm">Notes</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

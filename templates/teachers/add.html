@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block title %}Ajouter un Enseignant{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Ajouter un Enseignant</h1>
+    <a href="{{ url_for('teachers') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="table-container">
+    <form action="{{ url_for('add_teacher') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="full_name">Nom Complet</label>
+                <input type="text" name="full_name" id="full_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Téléphone</label>
+                <input type="text" name="phone" id="phone" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" name="username" id="username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" name="password" id="password" class="form-control" required>
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn btn-success">Ajouter l'enseignant</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Tableau de Bord</h1>
+        <p class="page-subtitle">School overview, live stats, and system activity in one glass panel.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="card metric-card">
+        <i class="fas fa-user-graduate"></i>
+        <h3>Étudiants</h3>
+        <div class="value">{{ stats.total_students }}</div>
+    </div>
+    <div class="card metric-card">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <h3>Enseignants</h3>
+        <div class="value">{{ stats.total_teachers }}</div>
+    </div>
+    <div class="card metric-card">
+        <i class="fas fa-school"></i>
+        <h3>Classes</h3>
+        <div class="value">{{ stats.total_classes }}</div>
+    </div>
+    <div class="card metric-card">
+        <i class="fas fa-book"></i>
+        <h3>Matières</h3>
+        <div class="value">{{ stats.total_subjects }}</div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="chart-grid">
+    <div class="table-container chart-card">
+        <h3><i class="fas fa-chart-bar" style="color: var(--primary-color);"></i>Élèves par Classe</h3>
+        <div class="chart-wrap">
+            <canvas id="classChart"></canvas>
+        </div>
+    </div>
+    <div class="table-container chart-card">
+        <h3><i class="fas fa-chart-pie" style="color: var(--primary-color);"></i>Matières / Prof</h3>
+        <div class="chart-wrap">
+            <canvas id="teacherChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="recent-activities">
+    <div class="table-container">
+        <h3>Dernières Inscriptions</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>N° Étudiant</th>
+                    <th>Nom Complet</th>
+                    <th>Classe</th>
+                    <th>Date d'inscription</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in recent_students %}
+                <tr>
+                    <td>{{ student.student_number }}</td>
+                    <td>{{ student.first_name }} {{ student.last_name }}</td>
+                    <td>{{ student.current_class.name if student.current_class else 'N/A' }}</td>
+                    <td>{{ student.created_at.strftime('%d/%m/%Y') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">Aucun étudiant enregistré.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Global Chart.js configuration
+    Chart.defaults.font.family = "'Segoe UI Variable', 'Segoe UI', sans-serif";
+    Chart.defaults.color = 'rgba(244, 248, 255, 0.82)';
+
+    // Class Chart (Bar)
+    const ctxClass = document.getElementById('classChart').getContext('2d');
+    new Chart(ctxClass, {
+        type: 'bar',
+        data: {
+            labels: {{ class_labels|tojson }},
+            datasets: [{
+                label: 'Nombre d\'élèves',
+                data: {{ students_per_class|tojson }},
+                backgroundColor: 'rgba(95, 178, 255, 0.7)',
+                borderColor: 'rgba(95, 178, 255, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+                hoverBackgroundColor: 'rgba(124, 108, 255, 0.85)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    border: { color: 'rgba(255,255,255,0.14)' }
+                },
+                x: {
+                    grid: { display: false },
+                    border: { color: 'rgba(255,255,255,0.14)' }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Teacher Chart (Doughnut)
+    const ctxTeacher = document.getElementById('teacherChart').getContext('2d');
+    new Chart(ctxTeacher, {
+        type: 'doughnut',
+        data: {
+            labels: {{ teacher_labels|tojson }},
+            datasets: [{
+                data: {{ subjects_per_teacher|tojson }},
+                backgroundColor: [
+                    'rgba(95, 178, 255, 0.82)',
+                    'rgba(124, 108, 255, 0.82)',
+                    'rgba(73, 228, 255, 0.82)',
+                    'rgba(49, 211, 155, 0.82)',
+                    'rgba(255, 109, 141, 0.82)',
+                    'rgba(255, 211, 107, 0.82)'
+                ],
+                borderWidth: 2,
+                borderColor: 'rgba(8, 12, 30, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        color: '#f4f8ff',
+                        font: {
+                            size: 11
+                        }
+                    }
+                }
+            },
+            cutout: '68%'
+        }
+    });
+</script>
+{% endblock %}

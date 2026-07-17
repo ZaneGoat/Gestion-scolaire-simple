@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}Rapport de Classe - {{ target_class.name }}{% endblock %}
+
+{% block content %}
+<div class="report-actions" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <h1>Rapport de Performance de Classe</h1>
+    <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Imprimer / Export PDF</button>
+</div>
+
+<div class="table-container report-content">
+    <div style="border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem;">
+        <h2>Classe: {{ target_class.name }}</h2>
+        <p><strong>Professeur Principal:</strong> {{ target_class.main_teacher.full_name }}</p>
+        <p><strong>Effectif:</strong> {{ target_class.students|length }} élèves</p>
+    </div>
+
+    <h3>Statistiques des Élevés</h3>
+    <table style="margin-top: 1rem;">
+        <thead>
+            <tr>
+                <th>Nom de l'élève</th>
+                <th>Taux de Présence (%)</th>
+                <th>Moyenne Générale / 20</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in student_stats %}
+            <tr>
+                <td>{{ stat.name }}</td>
+                <td style="color: {{ 'var(--success-color)' if stat.attendance_rate >= 80 else 'var(--danger-color)' }}; font-weight: bold;">
+                    {{ stat.attendance_rate }}%
+                </td>
+                <td style="font-weight: bold;">{{ stat.average_grade }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center;">Aucune donnée disponible.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+@media print {
+    .sidebar, .header, .report-actions, .btn {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    .report-content {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
+</style>
+{% endblock %}

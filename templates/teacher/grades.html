@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Notes{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Gestion des Notes</h1>
+</div>
+
+<div class="table-container" style="margin-bottom: 2rem;">
+    <form action="{{ url_for('manage_grades') }}" method="GET" class="inline-filter-form" style="display: flex !important; flex-direction: row !important; justify-content: center !important; align-items: flex-end; gap: 20px;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="class_id">Classe</label>
+            <select name="class_id" id="class_id" class="form-control" required>
+                <option value="">Sélectionner une classe</option>
+                {% for class in classes %}
+                <option value="{{ class.id }}" {% if selected_class and selected_class.id == class.id %}selected{% endif %}>{{ class.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="subject_id">Matière</label>
+            <select name="subject_id" id="subject_id" class="form-control" required>
+                <option value="">Sélectionner une matière</option>
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}" {% if selected_subject and selected_subject.id == subject.id %}selected{% endif %}>{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="exam_name">Examen</label>
+            <select name="exam_name" id="exam_name" class="form-control" required>
+                <option value="Contrôle 1" {% if exam_name == 'Contrôle 1' %}selected{% endif %}>Contrôle 1</option>
+                <option value="Contrôle 2" {% if exam_name == 'Contrôle 2' %}selected{% endif %}>Contrôle 2</option>
+                <option value="Examen Final" {% if exam_name == 'Examen Final' %}selected{% endif %}>Examen Final</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Charger</button>
+    </form>
+</div>
+
+{% if selected_class and selected_subject %}
+<div class="table-container">
+    <h3>Saisie des notes - {{ selected_subject.name }} ({{ selected_class.name }}) - {{ exam_name }}</h3>
+    <form action="{{ url_for('manage_grades') }}" method="POST">
+        <input type="hidden" name="class_id" value="{{ selected_class.id }}">
+        <input type="hidden" name="subject_id" value="{{ selected_subject.id }}">
+        <input type="hidden" name="exam_name" value="{{ exam_name }}">
+        
+        <table style="margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Note / 20</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in selected_class.students %}
+                {% set grade = student.grades|selectattr('subject_id', 'equalto', selected_subject.id)|selectattr('exam_name', 'equalto', exam_name)|first %}
+                <tr>
+                    <td>{{ student.first_name }} {{ student.last_name }}</td>
+                    <td>
+                        <input type="number" step="any" min="0" max="20" name="grade_{{ student.id }}" class="form-control" value="{{ grade.value if grade else '' }}" style="width: 100px;">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="text-align: right; margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Enregistrer les notes</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

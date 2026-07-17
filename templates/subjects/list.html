@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block title %}Liste des Matières{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Gestion des Matières</h1>
+    <a href="{{ url_for('add_subject') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter une Matière</a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom de la Matière</th>
+                <th>Enseignant Responsable</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td>{{ subject.name }}</td>
+                <td>{{ subject.assigned_teacher.full_name if subject.assigned_teacher else 'Non assigné' }}</td>
+                <td>
+                    <a href="{{ url_for('edit_subject', subject_id=subject.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i></a>
+                    <a href="{{ url_for('delete_subject', subject_id=subject.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')"><i class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center;">Aucune matière trouvée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

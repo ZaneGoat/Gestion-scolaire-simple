@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block title %}Résumé de mes Présences{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <h1>Résumé de mes Absences & Retards</h1>
+    <button onclick="window.print()" class="btn btn-primary no-print"><i class="fas fa-print"></i> Imprimer le résumé</button>
+</div>
+
+<div class="table-container no-print" style="margin-bottom: 2rem;">
+    <form action="{{ url_for('teacher_attendances_list') }}" method="GET" class="inline-filter-form" style="display: flex !important; flex-direction: row !important; justify-content: center !important; align-items: flex-end; gap: 20px;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="class_id">Classe</label>
+            <select name="class_id" id="class_id" class="form-control">
+                <option value="">Toutes mes classes</option>
+                {% for class in classes %}
+                <option value="{{ class.id }}" {% if request.args.get('class_id')|int == class.id %}selected{% endif %}>{{ class.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+    </form>
+</div>
+
+<div class="table-container print-area">
+    <table>
+        <thead>
+            <tr>
+                <th>Étudiant</th>
+                <th>Classe</th>
+                <th>Total Absences</th>
+                <th>Total Retards</th>
+                <th class="no-print">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student, absences, retards in student_summaries %}
+            <tr>
+                <td><strong>{{ student.first_name }} {{ student.last_name }}</strong></td>
+                <td>{{ student.current_class.name }}</td>
+                <td>
+                    <span class="badge" style="background: var(--danger-color); color: white; padding: 2px 8px; border-radius: 4px;">
+                        {{ absences }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge" style="background: var(--warning-color); color: white; padding: 2px 8px; border-radius: 4px;">
+                        {{ retards }}
+                    </span>
+                </td>
+                <td class="no-print">
+                    <a href="{{ url_for('student_attendance_details', student_id=student.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-list"></i> Voir plus</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">Aucun enregistrement de présence trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+@media print {
+    .no-print { display: none !important; }
+    .sidebar, .header { display: none !important; }
+    .main-content { margin-left: 0 !important; padding: 0 !important; }
+    .table-container { box-shadow: none !important; border: none !important; }
+}
+</style>
+{% endblock %}

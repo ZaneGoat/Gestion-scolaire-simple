@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block title %}Créer une Classe{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Créer une Classe</h1>
+    <a href="{{ url_for('classes') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="table-container">
+    <form action="{{ url_for('add_class') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="name">Nom de la Classe</label>
+                <input type="text" name="name" id="name" class="form-control" placeholder="Ex: 1APIC" required>
+            </div>
+            <div class="form-group">
+                <label for="capacity">Capacité</label>
+                <input type="number" name="capacity" id="capacity" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher_id">Enseignant Principal</label>
+                <select name="teacher_id" id="teacher_id" class="form-control" required>
+                    <option value="">Sélectionner un enseignant</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subjects">Matières Enseignées (Maintenez Ctrl pour sélectionner plusieurs)</label>
+                <select name="subjects" id="subjects" class="form-control" multiple style="height: 100px;">
+                    {% for subject in all_subjects %}
+                    <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.assigned_teacher.full_name if subject.assigned_teacher else 'Aucun' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn btn-success">Créer la classe</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

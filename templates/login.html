@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-shell">
+        <section class="login-hero">
+            <div>
+                <div class="hero-pill"><i class="fas fa-layer-group"></i> School intelligence interface</div>
+                <h1>Système</h1>
+                <p>
+                    A premium command center for school administration, attendance tracking, teacher workflows,
+                    and performance reporting in one fluid glass interface.
+                </p>
+                <div class="login-hero-cta" style="margin-top: 22px;">
+                    <a href="#login-form" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-down"></i> Access portal</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>01</strong>
+                    <span>Unified roles</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>24/7</strong>
+                    <span>Workflow access</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>PDF</strong>
+                    <span>Reports ready</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="login-box">
+            <div class="login-panel" id="login-form">
+                <div class="login-header">
+                    <h1>Sign in</h1>
+                    <p>Enter your credentials to continue into the secure school workspace.</p>
+                </div>
+
+                <form action="{{ url_for('login') }}" method="POST">
+                    <div class="form-group">
+                        <label for="username">Nom d'utilisateur</label>
+                        <input type="text" name="username" id="username" class="form-control" placeholder="Utilisateur" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <div class="login-actions">
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

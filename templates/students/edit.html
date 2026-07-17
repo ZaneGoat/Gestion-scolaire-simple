@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block title %}Modifier l'Étudiant - {{ student.student_number }}{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Modifier l'Étudiant: {{ student.student_number }}</h1>
+    <a href="{{ url_for('view_student', student_id=student.id) }}" class="btn btn-secondary">Annuler et voir le profil</a>
+</div>
+
+<div class="table-container">
+    <form action="{{ url_for('edit_student', student_id=student.id) }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="first_name">Prénom</label>
+                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ student.first_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="last_name">Nom</label>
+                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ student.last_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="birth_date">Date de naissance</label>
+                <input type="date" name="birth_date" id="birth_date" class="form-control" value="{{ student.birth_date.strftime('%Y-%m-%d') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="gender">Genre</label>
+                <select name="gender" id="gender" class="form-control" required>
+                    <option value="Masculin" {% if student.gender == 'Masculin' %}selected{% endif %}>Masculin</option>
+                    <option value="Féminin" {% if student.gender == 'Féminin' %}selected{% endif %}>Féminin</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="parent_phone">Téléphone Parent</label>
+                <input type="text" name="parent_phone" id="parent_phone" class="form-control" value="{{ student.parent_phone }}" required>
+            </div>
+            <div class="form-group">
+                <label for="class_id">Classe</label>
+                <select name="class_id" id="class_id" class="form-control" required>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if student.class_id == class.id %}selected{% endif %}>{{ class.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="address">Adresse</label>
+            <textarea name="address" id="address" class="form-control" rows="3">{{ student.address }}</textarea>
+        </div>
+        <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary">Mettre à jour les informations</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

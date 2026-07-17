@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Présences{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Gestion des Présences</h1>
+</div>
+
+<div class="table-container" style="margin-bottom: 2rem;">
+    <form action="{{ url_for('manage_attendance') }}" method="GET" class="inline-filter-form" style="display: flex !important; flex-direction: row !important; justify-content: center !important; align-items: flex-end; gap: 20px;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="class_id">Classe</label>
+            <select name="class_id" id="class_id" class="form-control" required>
+                <option value="">Sélectionner une classe</option>
+                {% for class in classes %}
+                <option value="{{ class.id }}" {% if selected_class and selected_class.id == class.id %}selected{% endif %}>{{ class.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="date">Date</label>
+            <input type="date" name="date" id="date" class="form-control" value="{{ date }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Charger la liste</button>
+    </form>
+</div>
+
+{% if selected_class %}
+<div class="table-container">
+    <h3>Appel du {{ date }} - Classe: {{ selected_class.name }}</h3>
+    <form action="{{ url_for('manage_attendance') }}" method="POST">
+        <input type="hidden" name="class_id" value="{{ selected_class.id }}">
+        <input type="hidden" name="date" value="{{ date }}">
+        
+        <table style="margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Présent</th>
+                    <th>Absent</th>
+                    <th>En retard</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in selected_class.students %}
+                {% set attendance = student.attendances|selectattr('date', 'equalto', date|string)|first %}
+                <tr>
+                    <td>{{ student.first_name }} {{ student.last_name }}</td>
+                    <td><input type="radio" name="status_{{ student.id }}" value="Présent" {% if not attendance or attendance.status == 'Présent' %}checked{% endif %}></td>
+                    <td><input type="radio" name="status_{{ student.id }}" value="Absent" {% if attendance and attendance.status == 'Absent' %}checked{% endif %}></td>
+                    <td><input type="radio" name="status_{{ student.id }}" value="En retard" {% if attendance and attendance.status == 'En retard' %}checked{% endif %}></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="text-align: right; margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Enregistrer les présences</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

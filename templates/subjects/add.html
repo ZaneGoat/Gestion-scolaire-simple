@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}Ajouter une Matière{% endblock %}
+
+{% block content %}
+<div class="header-actions" style="margin-bottom: 2rem;">
+    <h1>Ajouter une Matière</h1>
+    <a href="{{ url_for('subjects') }}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="table-container">
+    <form action="{{ url_for('add_subject') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="name">Nom de la Matière</label>
+                <input type="text" name="name" id="name" class="form-control" placeholder="Ex: Français" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher_id">Enseignant Responsable</label>
+                <select name="teacher_id" id="teacher_id" class="form-control" required>
+                    <option value="">Sélectionner un enseignant</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn btn-success">Ajouter la matière</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

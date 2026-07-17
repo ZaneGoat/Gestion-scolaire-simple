@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion d'École{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="{% if request.endpoint == 'login' %}login-page{% else %}system-page{% endif %}">
+    <nav class="top-nav">
+        <div class="nav-brand">
+            
+            <h2>Système</h2>
+        </div>
+        
+        <ul class="nav-menu">
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'admin' %}
+                    <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Tableau de Bord</a></li>
+                    <li><a href="{{ url_for('admin_grades') }}" class="{% if request.endpoint == 'admin_grades' %}active{% endif %}">Historique Notes</a></li>
+                    <li><a href="{{ url_for('students') }}" class="{% if 'student' in request.endpoint %}active{% endif %}">Étudiants</a></li>
+                    <li><a href="{{ url_for('teachers') }}" class="{% if 'teacher' in request.endpoint and request.endpoint not in ['teacher_dashboard', 'teacher_attendances_list', 'manage_attendance', 'manage_grades'] %}active{% endif %}">Enseignants</a></li>
+                    <li><a href="{{ url_for('classes') }}" class="{% if 'class' in request.endpoint %}active{% endif %}">Classes</a></li>
+                    <li><a href="{{ url_for('subjects') }}" class="{% if 'subject' in request.endpoint %}active{% endif %}">Matières</a></li>
+                    <li><a href="{{ url_for('admin_attendances') }}" class="{% if 'admin_attendances' in request.endpoint %}active{% endif %}">Registre Absences</a></li>
+                    <li><a href="{{ url_for('manage_attendance') }}" class="{% if request.endpoint == 'manage_attendance' %}active{% endif %}">Faire l'appel</a></li>
+                    <li><a href="{{ url_for('manage_grades') }}" class="{% if request.endpoint == 'manage_grades' %}active{% endif %}">Saisir Notes</a></li>
+                {% elif current_user.role == 'teacher' %}
+                    <li><a href="{{ url_for('teacher_dashboard') }}" class="{% if request.endpoint == 'teacher_dashboard' %}active{% endif %}">Tableau de Bord</a></li>
+                    <li><a href="{{ url_for('manage_attendance') }}" class="{% if request.endpoint == 'manage_attendance' %}active{% endif %}">Faire l'appel</a></li>
+                    <li><a href="{{ url_for('teacher_attendances_list') }}" class="{% if request.endpoint == 'teacher_attendances_list' %}active{% endif %}">Mes Absences</a></li>
+                    <li><a href="{{ url_for('manage_grades') }}" class="{% if request.endpoint == 'manage_grades' %}active{% endif %}">Notes</a></li>
+                {% endif %}
+            {% endif %}
+        </ul>
+        
+        <div class="nav-user">
+            {% if current_user.is_authenticated %}
+                <span class="username">{{ current_user.full_name if current_user.role == 'teacher' else current_user.username }}</span>
+                <span class="role-badge">{{ current_user.role|capitalize }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i></a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="main-content centered-container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
